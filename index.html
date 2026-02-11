@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine for Jaxen</title>
+<style>
+  body, html { margin:0; padding:0; overflow:hidden; font-family:sans-serif; background:#000; color:#fff;}
+  #container { width:100vw; height:100vh; display:flex; justify-content:center; align-items:center; flex-direction:column; position:relative; text-align:center;}
+  .card { background: rgba(255,255,255,0.1); padding:2rem; border-radius:1rem; backdrop-filter: blur(10px); max-width:500px; }
+  button { padding:0.8rem 1.5rem; font-size:1.2rem; border-radius:1rem; cursor:pointer; border:none; }
+  .pink-btn { background:#ff69b4; color:white; font-weight:bold; margin:0.5rem;}
+  #hearts, #confetti { pointer-events:none; position:absolute; top:0; left:0; width:100%; height:100%; overflow:hidden; }
+</style>
+</head>
+<body>
+<div id="container">
+  <div id="scene"></div>
+  <div id="hearts"></div>
+  <div id="confetti"></div>
+</div>
+
+<!-- Audio -->
+<audio id="spooky" src="https://www.soundjay.com/halloween/sounds/ghost-ambient-01.mp3" preload="auto"></audio>
+<audio id="orchestral" src="https://www.soundjay.com/misc/sounds/orchestral-1.mp3" preload="auto"></audio>
+<audio id="love" src="https://www.soundjay.com/misc/sounds/romantic-music-1.mp3" preload="auto"></audio>
+<audio id="celebrate" src="https://www.soundjay.com/misc/sounds/applause-01.mp3" preload="auto"></audio>
+<audio id="confetti-pop" src="https://www.soundjay.com/button/sounds/button-16.mp3" preload="auto"></audio>
+
+<script>
+const container = document.getElementById('scene');
+let dodgeCount = 0;
+
+// ------------------ Unlock audio on first click ------------------
+let audioStarted = false;
+function startAudio() {
+  if(audioStarted) return;
+  audioStarted = true;
+  ['spooky','orchestral','love','celebrate','confetti-pop'].forEach(id=>{
+    const a = document.getElementById(id);
+    if(a) a.play().catch(()=>{});
+  });
+}
+document.addEventListener('click', startAudio, { once: true });
+
+// ------------------ Heart animation ------------------
+function createHearts(){
+  const heartsDiv = document.getElementById('hearts');
+  heartsDiv.innerHTML='';
+  for(let i=0;i<50;i++){
+    const heart = document.createElement('div');
+    heart.innerText='💖';
+    heart.style.position='absolute';
+    heart.style.fontSize=(20+Math.random()*30)+'px';
+    heart.style.left=Math.random()*100+'%';
+    heart.style.top='110%';
+    heartsDiv.appendChild(heart);
+    heart.animate([
+      {transform:'translateY(0)', opacity:0},
+      {transform:'translateY(-110vh)', opacity:1},
+      {transform:'translateY(-120vh)', opacity:0}
+    ],{duration:(6+Math.random()*6)*1000, iterations:Infinity, delay:Math.random()*4*1000, easing:'ease-out'});
+  }
+}
+
+// ------------------ Confetti animation ------------------
+function createConfetti(){
+  const confDiv = document.getElementById('confetti');
+  confDiv.innerHTML='';
+  for(let i=0;i<80;i++){
+    const c = document.createElement('div');
+    c.style.position='absolute';
+    c.style.width='5px';
+    c.style.height='10px';
+    c.style.background=['#ff69b4','#ff1493','#ffb6c1','#fff0f5'][Math.floor(Math.random()*4)];
+    c.style.left=Math.random()*100+'%';
+    c.style.top='-10px';
+    confDiv.appendChild(c);
+    c.animate([
+      {transform:'translate(0,0) rotate(0deg)', opacity:0},
+      {transform:`translate(${Math.random()*50-25}px,110vh) rotate(360deg)`, opacity:1},
+      {transform:`translate(${Math.random()*50-25}px,110vh) rotate(720deg)`, opacity:0}
+    ],{duration:(3+Math.random()*3)*1000, iterations:Infinity, delay:Math.random()*2000, easing:'linear'});
+  }
+}
+
+// ------------------ Scenes ------------------
+function clearScene(){ container.innerHTML=''; }
+
+function spookyScene(){
+  clearScene();
+  document.getElementById('spooky').play();
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<h1>JAXEN, I need your help.</h1><p>Don’t be scared… just a tiny bit 🦇</p>`;
+  const btn = document.createElement('button');
+  btn.innerText='Continue 🦇';
+  btn.className='pink-btn';
+  btn.onmouseenter=dodge;
+  btn.onclick=popupScene;
+  card.appendChild(btn);
+  container.appendChild(card);
+}
+
+function dodge(){ dodgeCount++; const btn=container.querySelector('button'); btn.style.position='relative'; btn.style.left=(Math.random()*200-100)+'px'; btn.style.top=(Math.random()*50-25)+'px'; }
+
+function popupScene(){
+  clearScene();
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<h2>If you want to continue, fill in the blank:</h2>
+  <label>Who is the love of your life?</label><br>
+  <input id='loveInput' placeholder="Type here..."/><br><br>`;
+  const nextBtn = document.createElement('button');
+  nextBtn.innerText='Continue';
+  nextBtn.className='pink-btn';
+  nextBtn.onclick=noteScene;
+  card.appendChild(nextBtn);
+  container.appendChild(card);
+}
+
+function noteScene(){
+  clearScene();
+  document.getElementById('spooky').pause();
+  document.getElementById('orchestral').play();
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<h2>A note for you 💌</h2>
+  <p style="color:#ff69b4; text-align:left;">
+Dear Jaxen,<br><br>
+I know we are a little far right now, but I just wanted to take a moment to thank you for how amazing you have been in my life. Not only have you been my rock during this hard time, but you also have lit up the world in a way I almost forgot it could look like. You truly are beautiful, not just in the way you look, but in the way you speak, and the way you think. You live in the most beautiful way possible, and every day I cherish the privilege it is to be with you. You were my first love, and you will be my last love.<br><br>
+Us forever 🍯<br>I LOVE YOU.
+  </p>`;
+  const nextBtn = document.createElement('button');
+  nextBtn.innerText='Continue';
+  nextBtn.className='pink-btn';
+  nextBtn.onclick=drumScene;
+  card.appendChild(nextBtn);
+  container.appendChild(card);
+}
+
+function drumScene(){
+  clearScene();
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML=`<h2>🥁🥁🥁</h2><p>Drumroll please...</p>
+  <div style="width:200px;height:10px;background:#ff69b4;margin:10px auto;overflow:hidden;">
+    <div id='drumBar' style="width:0;height:100%;background:#ff1493;"></div>
+  </div>`;
+  container.appendChild(card);
+  const bar = document.getElementById('drumBar');
+  let width=0;
+  const interval = setInterval(()=>{
+    width+=1; bar.style.width=width+'%';
+    if(width>=100){ clearInterval(interval); finaleScene(); }
+  },50);
+}
+
+function finaleScene(){
+  clearScene();
+  document.getElementById('orchestral').pause();
+  document.getElementById('love').play();
+  createHearts();
+  const card = document.createElement('div');
+  card.className='card';
+  card.style.background='radial-gradient(circle at top, #ffd6e7,#ff9ad5,#ff6fb1)';
+  card.innerHTML=`<h2 style="font-size:1.8rem;">Will you be my Valentine, Jaxen?</h2>`;
+  const yesBtn = document.createElement('button');
+  yesBtn.className='pink-btn';
+  yesBtn.innerText='Yes 💖';
+  yesBtn.onclick=finalScene2;
+  const noBtn = document.createElement('button');
+  noBtn.innerText='No 😅';
+  noBtn.className='pink-btn';
+  noBtn.onmouseenter=dodge;
+  card.appendChild(yesBtn);
+  card.appendChild(noBtn);
+  container.appendChild(card);
+}
+
+function finalScene2(){
+  clearScene();
+  document.getElementById('love').pause();
+  document.getElementById('celebrate').play();
+  document.getElementById('confetti-pop').play();
+  createConfetti();
+  const card = document.createElement('div');
+  card.className='card';
+  card.style.background='radial-gradient(circle at top, #ffb6c1,#ff69b4,#ff1493)';
+  card.innerHTML=`<h2>YAYYYY BABY 😍</h2>
+  <p>I will see your cute little face on FaceTime Saturday night for our huge plans.</p>`;
+  container.appendChild(card);
+}
+
+// ------------------ Start ------------------
+spookyScene();
+</script>
+</body>
+</html>
